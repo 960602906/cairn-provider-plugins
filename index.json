@@ -14,6 +14,17 @@
       "url": "agents/agent-explorer.json"
     },
     {
+      "id": "agent-planner",
+      "type": "agent",
+      "name": "计划员",
+      "version": "1.0.0",
+      "description": "Breaks work into a clear plan, sequencing, risks, and task list without implementing product code.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-planner.json"
+    },
+    {
       "id": "agent-reviewer",
       "type": "agent",
       "name": "代码审查员",
@@ -34,6 +45,17 @@
       "author": "Cairn",
       "homepage": "https://github.com/960602906/Cairn",
       "url": "agents/agent-tester.json"
+    },
+    {
+      "id": "agent-writer",
+      "type": "agent",
+      "name": "技术写作员",
+      "version": "1.0.0",
+      "description": "Writes and maintains README, ADRs, API docs, and user-facing documentation from the repository.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-writer.json"
     },
     {
       "id": "cerebras",
@@ -67,6 +89,17 @@
       "author": "Cairn",
       "homepage": "https://github.com/ggml-org/llama.cpp",
       "url": "plugins/llama-cpp.json"
+    },
+    {
+      "id": "team-docs",
+      "type": "team",
+      "name": "文档写作小组",
+      "version": "1.0.0",
+      "description": "The planner scopes documentation work and delegates writing to the technical writer.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "teams/team-docs.json"
     },
     {
       "id": "team-explore-build",

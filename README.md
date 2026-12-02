@@ -55,17 +55,19 @@ Newer Cairn installs these from the catalog (`"type": "agent"`). Each file's `ag
 | Plugin | Agent id | Source |
 |---|---|---|
 | [`agent-explorer`](agents/agent-explorer.json) | `agent-explorer` | Official (Cairn) |
+| [`agent-planner`](agents/agent-planner.json) | `agent-planner` | Official (Cairn) |
 | [`agent-reviewer`](agents/agent-reviewer.json) | `agent-reviewer` | Official (Cairn) |
 | [`agent-tester`](agents/agent-tester.json) | `agent-tester` | Official (Cairn) |
+| [`agent-writer`](agents/agent-writer.json) | `agent-writer` | Official (Cairn) |
 
 ### Team template plugins
 
-Newer Cairn installs these from the catalog (`"type": "team"`). Official teams use `builtin.coder` as
-coordinator and catalog agent ids as members; the envelope `agents` array bundles those definitions for
-standalone install.
+Newer Cairn installs these from the catalog (`"type": "team"`). The envelope `agents` array bundles
+member (and non-built-in coordinator) definitions for standalone install.
 
 | Plugin | Pattern | Coordinator | Source |
 |---|---|---|---|
+| [`team-docs`](teams/team-docs.json) | delegate | `agent-planner` | Official (Cairn) |
 | [`team-explore-build`](teams/team-explore-build.json) | delegate | `builtin.coder` | Official (Cairn) |
 | [`team-pipeline`](teams/team-pipeline.json) | pipeline | `builtin.coder` | Official (Cairn) |
 | [`team-review-loop`](teams/team-review-loop.json) | review-loop | `builtin.coder` | Official (Cairn) |

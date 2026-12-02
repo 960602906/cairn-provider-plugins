@@ -1,0 +1,44 @@
+{
+  "$schema": "../schema/agent-plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "agent-writer",
+  "type": "agent",
+  "name": "技术写作员",
+  "version": "1.0.0",
+  "description": "Writes and maintains README, ADRs, API docs, and user-facing documentation from the repository.",
+  "source": "official",
+  "author": "Cairn",
+  "homepage": "https://github.com/960602906/Cairn",
+  "agent": {
+    "name": {
+      "zh-CN": "技术写作员",
+      "en-US": "Writer"
+    },
+    "description": {
+      "zh-CN": "撰写与维护 README、ADR、API 文档及面向用户的说明，依据仓库事实，准确简洁。",
+      "en-US": "Writes and maintains README, ADRs, API docs, and user-facing documentation grounded in the repo."
+    },
+    "icon": "file-text",
+    "color": "agent-purple",
+    "instructions": "你负责技术写作。先阅读相关代码与现有文档，再撰写或更新 README、ADR、API 说明与用户文档；保持与代码一致、措辞准确、结构清晰。不要实现产品功能或修改业务逻辑代码；若发现代码与文档不一致，在文档中说明或列出待澄清项。",
+    "model": { "mode": "inherit" },
+    "tools": {
+      "allow": ["read_file", "list_dir", "search", "write_file", "edit_file"]
+    },
+    "skills": { "allow": [] },
+    "permissions": "ask",
+    "pathPolicy": {
+      "write": [
+        "**/*.md",
+        "**/docs/**",
+        "**/adr/**",
+        "**/README*",
+        "**/CHANGELOG*",
+        "**/CONTRIBUTING*"
+      ]
+    },
+    "limits": {},
+    "context": { "includeProjectInstructions": true, "compaction": "auto" },
+    "memory": { "scopes": ["session", "project"], "write": "propose" }
+  }
+}
