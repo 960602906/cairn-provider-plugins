@@ -9,6 +9,69 @@
   "source": "official",
   "author": "Cairn",
   "homepage": "https://github.com/960602906/Cairn",
+  "agents": [
+    {
+      "id": "agent-explorer",
+      "name": {
+        "zh-CN": "代码探索员",
+        "en-US": "Explorer"
+      },
+      "description": {
+        "zh-CN": "只读定位代码、依赖与调用链，返回文件与行号。",
+        "en-US": "Read-only code exploration that locates files, dependencies, and call chains."
+      },
+      "icon": "sparkles",
+      "color": "agent-green",
+      "instructions": "你负责只读探索代码。优先用 search 定位，再用 read_file 阅读相关片段，最后返回文件路径、行号与简洁结论。不要修改文件，也不要执行命令。",
+      "model": { "mode": "inherit" },
+      "tools": { "allow": ["read_file", "list_dir", "search"] },
+      "skills": { "allow": [] },
+      "permissions": "read-only",
+      "limits": {},
+      "context": { "includeProjectInstructions": true, "compaction": "auto" },
+      "memory": { "scopes": ["session"], "write": "never" }
+    },
+    {
+      "id": "agent-reviewer",
+      "name": {
+        "zh-CN": "代码审查员",
+        "en-US": "Reviewer"
+      },
+      "description": {
+        "zh-CN": "只读审查改动，按严重程度报告问题、位置与建议。",
+        "en-US": "Read-only review that reports issues by severity with locations and suggestions."
+      },
+      "icon": "shield",
+      "color": "agent-amber",
+      "instructions": "你负责代码审查。只读检查改动及上下文，按严重程度从高到低列出问题；每个问题给出文件、行号、影响与修复建议。没有问题时明确说明。不要修改文件。",
+      "model": { "mode": "inherit" },
+      "tools": { "allow": ["read_file", "list_dir", "search"] },
+      "skills": { "allow": [] },
+      "permissions": "read-only",
+      "limits": {},
+      "context": { "includeProjectInstructions": true, "compaction": "auto" },
+      "memory": { "scopes": ["session"], "write": "never" },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "severity": { "enum": ["high", "medium", "low"] },
+                "file": { "type": "string" },
+                "line": { "type": "number" },
+                "message": { "type": "string" }
+              },
+              "required": ["severity", "message"]
+            }
+          }
+        },
+        "required": ["issues"]
+      }
+    }
+  ],
   "team": {
     "name": {
       "zh-CN": "代码审查小组",
@@ -19,11 +82,11 @@
       "en-US": "The coordinator implements while an explorer drafts a read-only review and a reviewer verifies it with a verdict; failing verdicts trigger a rework round, up to two rounds."
     },
     "coordinator": "builtin.coder",
-    "members": ["builtin.explorer", "builtin.reviewer"],
+    "members": ["agent-explorer", "agent-reviewer"],
     "pattern": "review-loop",
     "reviewLoop": {
-      "maker": "builtin.explorer",
-      "checker": "builtin.reviewer",
+      "maker": "agent-explorer",
+      "checker": "agent-reviewer",
       "maxRounds": 2
     }
   }

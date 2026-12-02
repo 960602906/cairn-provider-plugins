@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/schema/agent-plugin.schema.json",
+  "title": "Cairn agent plugin (schemaVersion 1)",
+  "description": "Agent definition plugin: envelope fields plus an `agent` object matching AgentDraftFields in @cairn/protocol. The installed agent id is the plugin envelope `id`; Cairn sets source, status, version and timestamps on install. Unknown envelope fields are ignored by Cairn. This catalog also requires version, type, source and author (checked by scripts/validate.mjs).",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "agent"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/pluginId" },
+    "type": {
+      "description": "The kind of plugin. Agent plugins are always `agent`.",
+      "const": "agent"
+    },
+    "name": { "$ref": "#/$defs/name" },
+    "version": { "type": "string", "maxLength": 32 },
+    "description": { "type": "string", "maxLength": 280 },
+    "source": {
+      "description": "'official' for plugins maintained by Cairn, 'third-party' for plugins written by someone else.",
+      "enum": ["official", "third-party"]
+    },
+    "author": {
+      "description": "Display name of the plugin's author or organization.",
+      "$ref": "#/$defs/name"
+    },
+    "homepage": {
+      "description": "The plugin's website, shown as a link.",
+      "$ref": "#/$defs/httpsUrl"
+    },
+    "icon": { "$ref": "#/$defs/httpsUrl" },
+    "agent": { "$ref": "#/$defs/agentDraft" }
+  },
+  "$defs": {
+    "pluginId": {
+      "description": "Lowercase letters, digits and '-', 1-64 characters, not starting or ending with '-'. Becomes the installed agent id.",
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://[^\\s/?#@]+(?:[/?#]\\S*)?$"
+    },
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zh-CN": { "type": "string", "maxLength": 200 },
+        "en-US": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "agentModelSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["fixed", "inherit"] },
+        "primary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["providerId", "modelId"],
+          "properties": {
+            "providerId": { "type": "string", "minLength": 1 },
+            "modelId": { "type": "string", "minLength": 1 }
+          }
+        },
+        "fallbacks": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["providerId", "modelId"],
+            "properties": {
+              "providerId": { "type": "string", "minLength": 1 },
+              "modelId": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "auxiliary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["providerId", "modelId"],
+          "properties": {
+            "providerId": { "type": "string", "minLength": 1 },
+            "modelId": { "type": "string", "minLength": 1 }
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+            "maxOutputTokens": { "type": "integer", "minimum": 1 },
+            "reasoningEffort": { "enum": ["low", "medium", "high"] }
+          }
+        }
+      }
+    },
+    "agentToolSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allow"],
+      "properties": {
+        "allow": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "deny": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "agentSkillSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allow"],
+      "properties": {
+        "allow": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "deny": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "pinned": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "agentContextPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["includeProjectInstructions", "compaction"],
+      "properties": {
+        "includeProjectInstructions": { "type": "boolean" },
+        "compaction": { "enum": ["auto", "off"] },
+        "reserveOutputTokens": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "agentMemoryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scopes", "write"],
+      "properties": {
+        "scopes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["session", "project", "global"] }
+        },
+        "write": { "enum": ["never", "propose", "auto"] }
+      }
+    },
+    "agentPathPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "write": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "jsonSchemaFragment": {
+      "description": "JSON Schema fragment for structured agent output; Cairn validates against @cairn/protocol rules on install.",
+      "type": "object"
+    },
+    "agentDraft": {
+      "description": "AgentDraftFields only — no id, source, status, version or timestamps. Cairn uses the plugin id as the agent id.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "instructions",
+        "model",
+        "tools",
+        "skills",
+        "permissions",
+        "limits",
+        "context",
+        "memory"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "icon": { "type": "string", "maxLength": 64 },
+        "color": { "type": "string", "maxLength": 64 },
+        "instructions": { "type": "string", "maxLength": 256000 },
+        "model": { "$ref": "#/$defs/agentModelSelection" },
+        "tools": { "$ref": "#/$defs/agentToolSelection" },
+        "skills": { "$ref": "#/$defs/agentSkillSelection" },
+        "permissions": { "enum": ["read-only", "ask", "auto"] },
+        "pathPolicy": { "$ref": "#/$defs/agentPathPolicy" },
+        "limits": { "type": "object" },
+        "context": { "$ref": "#/$defs/agentContextPolicy" },
+        "memory": { "$ref": "#/$defs/agentMemoryPolicy" },
+        "delegation": { "type": "object" },
+        "inputSchema": { "$ref": "#/$defs/jsonSchemaFragment" },
+        "outputSchema": { "$ref": "#/$defs/jsonSchemaFragment" },
+        "tags": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+        }
+      }
+    },
+    "agentBundledDraft": {
+      "description": "Agent draft bundled with a team plugin: same fields as `agent` plus `id` (installed agent id).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "description",
+        "instructions",
+        "model",
+        "tools",
+        "skills",
+        "permissions",
+        "limits",
+        "context",
+        "memory"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/pluginId" },
+        "name": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "icon": { "type": "string", "maxLength": 64 },
+        "color": { "type": "string", "maxLength": 64 },
+        "instructions": { "type": "string", "maxLength": 256000 },
+        "model": { "$ref": "#/$defs/agentModelSelection" },
+        "tools": { "$ref": "#/$defs/agentToolSelection" },
+        "skills": { "$ref": "#/$defs/agentSkillSelection" },
+        "permissions": { "enum": ["read-only", "ask", "auto"] },
+        "pathPolicy": { "$ref": "#/$defs/agentPathPolicy" },
+        "limits": { "type": "object" },
+        "context": { "$ref": "#/$defs/agentContextPolicy" },
+        "memory": { "$ref": "#/$defs/agentMemoryPolicy" },
+        "delegation": { "type": "object" },
+        "inputSchema": { "$ref": "#/$defs/jsonSchemaFragment" },
+        "outputSchema": { "$ref": "#/$defs/jsonSchemaFragment" },
+        "tags": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+        }
+      }
+    }
+  }
+}

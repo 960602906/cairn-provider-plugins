@@ -3,9 +3,11 @@
 Cairn's plugin catalog for [Cairn](https://github.com/960602906/Cairn). Cairn reads
 [`index.json`](index.json) to show what can be installed, then downloads the chosen plugin file.
 
-The catalog lists **provider plugins** (`"type": "provider"`) and **team template plugins**
-(`"type": "team"`). Provider plugins add model services to **Settings → Model providers → Add provider**;
-team plugins ship ready-made multi-agent team templates that reference built-in agents only. Other kinds
+The catalog lists **provider plugins** (`"type": "provider"`), **agent plugins** (`"type": "agent"`), and
+**team template plugins** (`"type": "team"`). Provider plugins add model services to **Settings → Model
+providers → Add provider**; agent plugins ship agent definitions (installed id = plugin `id`); team
+plugins ship multi-agent templates whose coordinator is usually `builtin.coder` with catalog agent ids as
+members. Other kinds
 of Cairn plugins, such as skills, will later live in this same repository. Each index entry says what kind
 of plugin it is in its `type` field, each kind gets its own folder, and **older Cairn skips `type` values
 it does not understand** (only `provider` today), so adding `team` entries stays backward compatible.
@@ -45,11 +47,22 @@ Services Cairn already has built in (DeepSeek, Anthropic, OpenAI, Gemini, Qwen, 
 MiniMax, Volcengine Ark, xAI, OpenRouter, SiliconFlow, Vercel AI Gateway, Ollama, LM Studio) aren't
 repeated here.
 
+### Agent plugins
+
+Newer Cairn installs these from the catalog (`"type": "agent"`). Each file's `agent` field holds
+`AgentDraftFields` only; the installed agent id is the plugin `id` (for example `agent-explorer`).
+
+| Plugin | Agent id | Source |
+|---|---|---|
+| [`agent-explorer`](agents/agent-explorer.json) | `agent-explorer` | Official (Cairn) |
+| [`agent-reviewer`](agents/agent-reviewer.json) | `agent-reviewer` | Official (Cairn) |
+| [`agent-tester`](agents/agent-tester.json) | `agent-tester` | Official (Cairn) |
+
 ### Team template plugins
 
-Newer Cairn installs these from the catalog (`"type": "team"`). They mirror the built-in team templates
-in Cairn and only reference built-in agent ids (`builtin.coder`, `builtin.explorer`, and so on)—no bundled
-agent definitions.
+Newer Cairn installs these from the catalog (`"type": "team"`). Official teams use `builtin.coder` as
+coordinator and catalog agent ids as members; the envelope `agents` array bundles those definitions for
+standalone install.
 
 | Plugin | Pattern | Coordinator | Source |
 |---|---|---|---|
@@ -83,10 +96,12 @@ behind it:
 
 ```text
 index.json                         the catalog Cairn reads (all plugin types)
+agents/<id>.json                   agent definition plugins
 plugins/<id>.json                  provider plugins, one per file, named after the id
 teams/<id>.json                    team template plugins
 examples/acme.json                 example provider plugin (third-party, not in the index)
 schema/index.schema.json           JSON Schema for index.json
+schema/agent-plugin.schema.json    JSON Schema for agent plugin files
 schema/provider-plugin.schema.json JSON Schema for provider plugin files
 schema/team-plugin.schema.json     JSON Schema for team template plugin files
 scripts/validate.mjs               checks everything above (npm run validate, also run in CI)

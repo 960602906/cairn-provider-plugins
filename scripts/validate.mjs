@@ -28,6 +28,52 @@ function schemaErrors(file, validate, data) {
   return false
 }
 
+const AGENT_RUNTIME_KEYS = ['id', 'source', 'status', 'version', 'createdAt', 'updatedAt', 'schemaVersion']
+
+function agentDraftHasText(value) {
+  return (value?.['zh-CN'] ?? '').trim() !== '' || (value?.['en-US'] ?? '').trim() !== ''
+}
+
+/** Rules the schema can't express for agent plugins. */
+function checkAgentPlugin(file, plugin) {
+  const agent = plugin.agent
+  if (!agent) {
+    fail(file, '/agent is required')
+    return
+  }
+  for (const key of AGENT_RUNTIME_KEYS) {
+    if (agent[key] !== undefined) fail(file, `/agent must not include ${key} (Cairn sets these on install)`)
+  }
+  if (!agentDraftHasText(agent.name)) fail(file, '/agent/name needs zh-CN or en-US text')
+  if (!agentDraftHasText(agent.description)) fail(file, '/agent/description needs zh-CN or en-US text')
+}
+
+function teamReferencedAgentIds(team) {
+  const refs = new Set(team.members)
+  if (team.reviewLoop) {
+    refs.add(team.reviewLoop.maker)
+    refs.add(team.reviewLoop.checker)
+  }
+  for (const stage of team.pipeline ?? []) refs.add(stage.agent)
+  return refs
+}
+
+function checkTeamBundledAgents(file, team, plugin) {
+  const bundled = plugin.agents ?? []
+  const bundledIds = new Set()
+  for (const [i, entry] of bundled.entries()) {
+    if (bundledIds.has(entry.id)) fail(file, `/agents/${i}/id duplicate "${entry.id}"`)
+    bundledIds.add(entry.id)
+    for (const key of ['source', 'status', 'version', 'createdAt', 'updatedAt', 'schemaVersion']) {
+      if (entry[key] !== undefined) fail(file, `/agents/${i} must not include ${key}`)
+    }
+  }
+  for (const ref of teamReferencedAgentIds(team)) {
+    if (ref.startsWith('builtin.')) continue
+    if (!bundledIds.has(ref)) fail(file, `team references "${ref}" but agents[] has no entry with that id`)
+  }
+}
+
 /** Rules the schema can't express for team templates (aligned with @cairn/core validateAgentTeam). */
 function checkTeamPlugin(file, plugin) {
   const team = plugin.team
@@ -35,16 +81,15 @@ function checkTeamPlugin(file, plugin) {
     fail(file, '/team is required')
     return
   }
-  const hasText = (value) =>
-    (value?.['zh-CN'] ?? '').trim() !== '' || (value?.['en-US'] ?? '').trim() !== ''
-  if (!hasText(team.name)) fail(file, '/team/name needs zh-CN or en-US text')
-  if (!hasText(team.description)) fail(file, '/team/description needs zh-CN or en-US text')
+  if (!agentDraftHasText(team.name)) fail(file, '/team/name needs zh-CN or en-US text')
+  if (!agentDraftHasText(team.description)) fail(file, '/team/description needs zh-CN or en-US text')
   if (team.members.includes(team.coordinator)) fail(file, '/team/members must not include coordinator')
   const seen = new Set()
   team.members.forEach((member, index) => {
     if (seen.has(member)) fail(file, `/team/members/${index} duplicate member "${member}"`)
     seen.add(member)
   })
+  checkTeamBundledAgents(file, team, plugin)
   const referenced = new Set([team.coordinator, ...team.members])
   if (team.pattern === 'review-loop') {
     const loop = team.reviewLoop
@@ -109,6 +154,11 @@ function checkProviderPlugin(file, plugin) {
  * `<dir>/<id>.json`, and has its own schema and checks. Add a type here when its folder is added.
  */
 const TYPES = {
+  agent: {
+    dir: 'agents',
+    validate: compile('schema/agent-plugin.schema.json'),
+    check: checkAgentPlugin,
+  },
   provider: {
     dir: 'plugins',
     validate: compile('schema/provider-plugin.schema.json'),

@@ -3,6 +3,39 @@
   "schemaVersion": 1,
   "plugins": [
     {
+      "id": "agent-explorer",
+      "type": "agent",
+      "name": "代码探索员",
+      "version": "1.0.0",
+      "description": "Read-only code exploration that locates files, dependencies, and call chains.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-explorer.json"
+    },
+    {
+      "id": "agent-reviewer",
+      "type": "agent",
+      "name": "代码审查员",
+      "version": "1.0.0",
+      "description": "Read-only review that reports issues by severity with locations and suggestions.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-reviewer.json"
+    },
+    {
+      "id": "agent-tester",
+      "type": "agent",
+      "name": "测试补全员",
+      "version": "1.0.0",
+      "description": "Adds or fixes tests and runs the test suite to verify the result.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-tester.json"
+    },
+    {
       "id": "cerebras",
       "type": "provider",
       "name": "Cerebras",
