@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/team-plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "team-docs",
+  "type": "team",
+  "name": "文档写作小组",
+  "version": "1.0.0",
+  "description": "The planner scopes documentation work and delegates writing to the technical writer.",
+  "source": "official",
+  "author": "Cairn",
+  "homepage": "https://github.com/960602906/Cairn",
+  "agents": [
+    {
+      "id": "agent-planner",
+      "name": {
+        "zh-CN": "计划员",
+        "en-US": "Planner"
+      },
+      "description": {
+        "zh-CN": "拆解任务、排期与风险，输出可执行计划；可读仓库，默认不写产品代码。",
+        "en-US": "Breaks work into sequencing, risks, and an actionable task list; reads the repo and does not implement product code by default."
+      },
+      "icon": "list-checks",
+      "color": "agent-teal",
+      "instructions": "你负责计划。通过只读方式了解代码与现状，将实现工作拆成有序步骤，标明依赖、风险与验收标准；可使用计划工具输出结构化计划，必要时把计划写入约定的文档路径。不要修改业务源码或自行实现功能；需要写代码时交由其他 Agent 或用户执行。",
+      "model": { "mode": "inherit" },
+      "tools": {
+        "allow": [
+          "read_file",
+          "list_dir",
+          "search",
+          "propose_plan",
+          "update_plan_step",
+          "write_file",
+          "edit_file"
+        ]
+      },
+      "skills": { "allow": [] },
+      "permissions": "ask",
+      "pathPolicy": {
+        "write": ["**/*.md", "**/docs/**", "**/plans/**", "**/adr/**"]
+      },
+      "limits": {},
+      "context": { "includeProjectInstructions": true, "compaction": "auto" },
+      "memory": { "scopes": ["session", "project"], "write": "propose" },
+      "delegation": {
+        "enabled": true,
+        "allowedAgents": ["agent-writer"],
+        "maxDepth": 1,
+        "maxChildrenPerTurn": 6,
+        "maxParallel": 3,
+        "childBudgetShare": 0.5,
+        "defaultWorkspace": "auto",
+        "mergeReview": "user"
+      }
+    },
+    {
+      "id": "agent-writer",
+      "name": {
+        "zh-CN": "技术写作员",
+        "en-US": "Writer"
+      },
+      "description": {
+        "zh-CN": "撰写与维护 README、ADR、API 文档及面向用户的说明，依据仓库事实，准确简洁。",
+        "en-US": "Writes and maintains README, ADRs, API docs, and user-facing documentation grounded in the repo."
+      },
+      "icon": "file-text",
+      "color": "agent-purple",
+      "instructions": "你负责技术写作。先阅读相关代码与现有文档，再撰写或更新 README、ADR、API 说明与用户文档；保持与代码一致、措辞准确、结构清晰。不要实现产品功能或修改业务逻辑代码；若发现代码与文档不一致，在文档中说明或列出待澄清项。",
+      "model": { "mode": "inherit" },
+      "tools": {
+        "allow": ["read_file", "list_dir", "search", "write_file", "edit_file"]
+      },
+      "skills": { "allow": [] },
+      "permissions": "ask",
+      "pathPolicy": {
+        "write": [
+          "**/*.md",
+          "**/docs/**",
+          "**/adr/**",
+          "**/README*",
+          "**/CHANGELOG*",
+          "**/CONTRIBUTING*"
+        ]
+      },
+      "limits": {},
+      "context": { "includeProjectInstructions": true, "compaction": "auto" },
+      "memory": { "scopes": ["session", "project"], "write": "propose" }
+    }
+  ],
+  "team": {
+    "name": {
+      "zh-CN": "文档写作小组",
+      "en-US": "Documentation team"
+    },
+    "description": {
+      "zh-CN": "计划员梳理文档范围与结构并委派；技术写作员阅读仓库后撰写或更新 README、ADR 与用户文档。",
+      "en-US": "The planner scopes documentation work and delegates; the writer updates README, ADRs, and user-facing docs from the repo."
+    },
+    "coordinator": "agent-planner",
+    "members": ["agent-writer"],
+    "pattern": "delegate"
+  }
+}

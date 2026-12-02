@@ -3,6 +3,61 @@
   "schemaVersion": 1,
   "plugins": [
     {
+      "id": "agent-explorer",
+      "type": "agent",
+      "name": "代码探索员",
+      "version": "1.0.0",
+      "description": "Read-only code exploration that locates files, dependencies, and call chains.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-explorer.json"
+    },
+    {
+      "id": "agent-planner",
+      "type": "agent",
+      "name": "计划员",
+      "version": "1.0.0",
+      "description": "Breaks work into a clear plan, sequencing, risks, and task list without implementing product code.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-planner.json"
+    },
+    {
+      "id": "agent-reviewer",
+      "type": "agent",
+      "name": "代码审查员",
+      "version": "1.0.0",
+      "description": "Read-only review that reports issues by severity with locations and suggestions.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-reviewer.json"
+    },
+    {
+      "id": "agent-tester",
+      "type": "agent",
+      "name": "测试补全员",
+      "version": "1.0.0",
+      "description": "Adds or fixes tests and runs the test suite to verify the result.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-tester.json"
+    },
+    {
+      "id": "agent-writer",
+      "type": "agent",
+      "name": "技术写作员",
+      "version": "1.0.0",
+      "description": "Writes and maintains README, ADRs, API docs, and user-facing documentation from the repository.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "agents/agent-writer.json"
+    },
+    {
       "id": "cerebras",
       "type": "provider",
       "name": "Cerebras",
@@ -34,6 +89,50 @@
       "author": "Cairn",
       "homepage": "https://github.com/ggml-org/llama.cpp",
       "url": "plugins/llama-cpp.json"
+    },
+    {
+      "id": "team-docs",
+      "type": "team",
+      "name": "文档写作小组",
+      "version": "1.0.0",
+      "description": "The planner scopes documentation work and delegates writing to the technical writer.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "teams/team-docs.json"
+    },
+    {
+      "id": "team-explore-build",
+      "type": "team",
+      "name": "探索与实现",
+      "version": "1.0.0",
+      "description": "The coordinator has an explorer locate the relevant code and dependencies first, then makes the changes, and hands test work to the tester when needed.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "teams/team-explore-build.json"
+    },
+    {
+      "id": "team-pipeline",
+      "type": "team",
+      "name": "只读分析流水线",
+      "version": "1.0.0",
+      "description": "Runs read-only exploration then read-only review as fixed dependent stages, suited to change analysis and code review.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "teams/team-pipeline.json"
+    },
+    {
+      "id": "team-review-loop",
+      "type": "team",
+      "name": "代码审查小组",
+      "version": "1.0.0",
+      "description": "The coordinator implements while an explorer drafts a read-only review and a reviewer verifies it with a verdict; failing verdicts trigger a rework round, up to two rounds.",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "teams/team-review-loop.json"
     },
     {
       "id": "together",

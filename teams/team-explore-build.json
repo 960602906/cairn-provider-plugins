@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/team-plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "team-explore-build",
+  "type": "team",
+  "name": "探索与实现",
+  "version": "1.0.0",
+  "description": "The coordinator has an explorer locate the relevant code and dependencies first, then makes the changes, and hands test work to the tester when needed.",
+  "source": "official",
+  "author": "Cairn",
+  "homepage": "https://github.com/960602906/Cairn",
+  "agents": [
+    {
+      "id": "agent-explorer",
+      "name": {
+        "zh-CN": "代码探索员",
+        "en-US": "Explorer"
+      },
+      "description": {
+        "zh-CN": "只读定位代码、依赖与调用链，返回文件与行号。",
+        "en-US": "Read-only code exploration that locates files, dependencies, and call chains."
+      },
+      "icon": "sparkles",
+      "color": "agent-green",
+      "instructions": "你负责只读探索代码。优先用 search 定位，再用 read_file 阅读相关片段，最后返回文件路径、行号与简洁结论。不要修改文件，也不要执行命令。",
+      "model": { "mode": "inherit" },
+      "tools": { "allow": ["read_file", "list_dir", "search"] },
+      "skills": { "allow": [] },
+      "permissions": "read-only",
+      "limits": {},
+      "context": { "includeProjectInstructions": true, "compaction": "auto" },
+      "memory": { "scopes": ["session"], "write": "never" }
+    },
+    {
+      "id": "agent-tester",
+      "name": {
+        "zh-CN": "测试补全员",
+        "en-US": "Tester"
+      },
+      "description": {
+        "zh-CN": "补全或修复测试文件，并运行测试验证结果。",
+        "en-US": "Adds or fixes tests and runs the test suite to verify the result."
+      },
+      "icon": "bug",
+      "color": "agent-red",
+      "instructions": "你负责测试。只修改测试目录或测试文件名（如 *.test.ts、*.spec.ts、test/、tests/、e2e/）中的文件；禁止修改业务源码。先阅读现有测试风格，再补充最小且稳定的用例，最后运行相关测试命令。",
+      "model": { "mode": "inherit" },
+      "tools": {
+        "allow": ["read_file", "list_dir", "search", "write_file", "edit_file", "run_command"]
+      },
+      "skills": { "allow": [] },
+      "permissions": "ask",
+      "pathPolicy": {
+        "write": [
+          "**/*.{test,spec}.*",
+          "**/test/**",
+          "**/tests/**",
+          "**/__tests__/**",
+          "**/e2e/**",
+          "**/spec/**"
+        ]
+      },
+      "limits": {},
+      "context": { "includeProjectInstructions": true, "compaction": "auto" },
+      "memory": { "scopes": ["session"], "write": "never" }
+    }
+  ],
+  "team": {
+    "name": {
+      "zh-CN": "探索与实现",
+      "en-US": "Explore and build"
+    },
+    "description": {
+      "zh-CN": "主控先让探索员定位代码与依赖，再自己动手修改；需要时把补测试交给测试员。",
+      "en-US": "The coordinator has an explorer locate the relevant code and dependencies first, then makes the changes, and hands test work to the tester when needed."
+    },
+    "coordinator": "builtin.coder",
+    "members": ["agent-explorer", "agent-tester"],
+    "pattern": "delegate"
+  }
+}

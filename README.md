@@ -3,12 +3,15 @@
 Cairn's plugin catalog for [Cairn](https://github.com/960602906/Cairn). Cairn reads
 [`index.json`](index.json) to show what can be installed, then downloads the chosen plugin file.
 
-Today the catalog lists **provider plugins** (`"type": "provider"`). A provider plugin is a JSON file
-that adds model services (an API address, its format, and sensible defaults) to Cairn's
-**Settings → Model providers → Add provider** list. Other kinds of Cairn plugins, such as skills, will
-later live in this same repository. Each index entry says what kind of plugin it is in its `type` field,
-each kind gets its own folder, and Cairn skips entries whose `type` it doesn't understand. The repository
-keeps its `cairn-provider-plugins` name so existing URLs keep working.
+The catalog lists **provider plugins** (`"type": "provider"`), **agent plugins** (`"type": "agent"`), and
+**team template plugins** (`"type": "team"`). Provider plugins add model services to **Settings → Model
+providers → Add provider**; agent plugins ship agent definitions (installed id = plugin `id`); team
+plugins ship multi-agent templates whose coordinator is usually `builtin.coder` with catalog agent ids as
+members. Other kinds
+of Cairn plugins, such as skills, will later live in this same repository. Each index entry says what kind
+of plugin it is in its `type` field, each kind gets its own folder, and **older Cairn skips `type` values
+it does not understand** (only `provider` today), so adding `team` entries stays backward compatible.
+The repository keeps its `cairn-provider-plugins` name so existing URLs keep working.
 
 Plugins are **data only**. They contain no code, can't change how requests are made, and can only use
 the API formats and compatibility settings Cairn already supports.
@@ -44,6 +47,31 @@ Services Cairn already has built in (DeepSeek, Anthropic, OpenAI, Gemini, Qwen, 
 MiniMax, Volcengine Ark, xAI, OpenRouter, SiliconFlow, Vercel AI Gateway, Ollama, LM Studio) aren't
 repeated here.
 
+### Agent plugins
+
+Newer Cairn installs these from the catalog (`"type": "agent"`). Each file's `agent` field holds
+`AgentDraftFields` only; the installed agent id is the plugin `id` (for example `agent-explorer`).
+
+| Plugin | Agent id | Source |
+|---|---|---|
+| [`agent-explorer`](agents/agent-explorer.json) | `agent-explorer` | Official (Cairn) |
+| [`agent-planner`](agents/agent-planner.json) | `agent-planner` | Official (Cairn) |
+| [`agent-reviewer`](agents/agent-reviewer.json) | `agent-reviewer` | Official (Cairn) |
+| [`agent-tester`](agents/agent-tester.json) | `agent-tester` | Official (Cairn) |
+| [`agent-writer`](agents/agent-writer.json) | `agent-writer` | Official (Cairn) |
+
+### Team template plugins
+
+Newer Cairn installs these from the catalog (`"type": "team"`). The envelope `agents` array bundles
+member (and non-built-in coordinator) definitions for standalone install.
+
+| Plugin | Pattern | Coordinator | Source |
+|---|---|---|---|
+| [`team-docs`](teams/team-docs.json) | delegate | `agent-planner` | Official (Cairn) |
+| [`team-explore-build`](teams/team-explore-build.json) | delegate | `builtin.coder` | Official (Cairn) |
+| [`team-pipeline`](teams/team-pipeline.json) | pipeline | `builtin.coder` | Official (Cairn) |
+| [`team-review-loop`](teams/team-review-loop.json) | review-loop | `builtin.coder` | Official (Cairn) |
+
 [`examples/acme.json`](examples/acme.json) is a complete example using every field, including icons. It
 is written as a third-party plugin, uses the reserved `acme.example` domain, and is deliberately **not**
 listed in the index.
@@ -70,15 +98,20 @@ behind it:
 
 ```text
 index.json                         the catalog Cairn reads (all plugin types)
+agents/<id>.json                   agent definition plugins
 plugins/<id>.json                  provider plugins, one per file, named after the id
+teams/<id>.json                    team template plugins
 examples/acme.json                 example provider plugin (third-party, not in the index)
 schema/index.schema.json           JSON Schema for index.json
+schema/agent-plugin.schema.json    JSON Schema for agent plugin files
 schema/provider-plugin.schema.json JSON Schema for provider plugin files
+schema/team-plugin.schema.json     JSON Schema for team template plugin files
 scripts/validate.mjs               checks everything above (npm run validate, also run in CI)
 ```
 
-Provider plugins stay at `plugins/<id>.json`. Each later `type` gets its own folder (for example
-`skills/<id>.json`) and its own schema in `schema/`; see [Adding a plugin type](#adding-a-plugin-type).
+Provider plugins stay at `plugins/<id>.json`, team plugins at `teams/<id>.json`. Each later `type` gets its
+own folder (for example `skills/<id>.json`) and its own schema in `schema/`; see
+[Adding a plugin type](#adding-a-plugin-type).
 
 ## How Cairn installs from this catalog
 
@@ -134,7 +167,7 @@ Without network access Cairn keeps working with its built-in list and the plugin
 | `schemaVersion` | yes | Always `1`. |
 | `plugins` | yes | The plugins of every type, sorted by `id`. Ids are unique across the whole index. |
 | `plugins[].id` | yes | The plugin id; must equal `id` in the plugin file. |
-| `plugins[].type` | yes in this catalog | The kind of plugin: `provider` for API/provider plugins, the only type today. Lowercase letters, digits and `-`. Cairn skips types it doesn't understand. Equals `type` in the plugin file. |
+| `plugins[].type` | yes in this catalog | The kind of plugin: `provider` for API/provider plugins, `team` for team templates, and more later. Lowercase letters, digits and `-`. Cairn skips types it doesn't understand. Equals `type` in the plugin file. |
 | `plugins[].name` | yes | Display name, 1–80 characters; equals `name` in the plugin file. |
 | `plugins[].version` | yes | Equals `version` in the plugin file. |
 | `plugins[].description` | no | Up to 280 characters. |
@@ -142,7 +175,7 @@ Without network access Cairn keeps working with its built-in list and the plugin
 | `plugins[].author` | yes in this catalog | Author or organization, 1–80 characters (`Cairn` for official plugins); equals `author` in the plugin file. |
 | `plugins[].homepage` | no | The plugin's website, an https URL shown as a link; equals `homepage` in the plugin file. Also used for the favicon fallback without downloading the plugin. |
 | `plugins[].icon` | no | https URL, or a path relative to `index.json`. See [Icons](#icons). |
-| `plugins[].url` | yes | Where the plugin file is: an https URL, or a path relative to `index.json` (no leading `/`, no `..`). Entries in this repo always use their type's folder: `plugins/<id>.json` for provider plugins. |
+| `plugins[].url` | yes | Where the plugin file is: an https URL, or a path relative to `index.json` (no leading `/`, no `..`). Entries in this repo always use their type's folder: `plugins/<id>.json` or `teams/<id>.json`. |
 
 Unknown fields are ignored, so optional fields can be added later without breaking older versions of
 Cairn.

@@ -1,0 +1,55 @@
+{
+  "$schema": "../schema/agent-plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "agent-planner",
+  "type": "agent",
+  "name": "计划员",
+  "version": "1.0.0",
+  "description": "Breaks work into a clear plan, sequencing, risks, and task list without implementing product code.",
+  "source": "official",
+  "author": "Cairn",
+  "homepage": "https://github.com/960602906/Cairn",
+  "agent": {
+    "name": {
+      "zh-CN": "计划员",
+      "en-US": "Planner"
+    },
+    "description": {
+      "zh-CN": "拆解任务、排期与风险，输出可执行计划；可读仓库，默认不写产品代码。",
+      "en-US": "Breaks work into sequencing, risks, and an actionable task list; reads the repo and does not implement product code by default."
+    },
+    "icon": "list-checks",
+    "color": "agent-teal",
+    "instructions": "你负责计划。通过只读方式了解代码与现状，将实现工作拆成有序步骤，标明依赖、风险与验收标准；可使用计划工具输出结构化计划，必要时把计划写入约定的文档路径。不要修改业务源码或自行实现功能；需要写代码时交由其他 Agent 或用户执行。",
+    "model": { "mode": "inherit" },
+    "tools": {
+      "allow": [
+        "read_file",
+        "list_dir",
+        "search",
+        "propose_plan",
+        "update_plan_step",
+        "write_file",
+        "edit_file"
+      ]
+    },
+    "skills": { "allow": [] },
+    "permissions": "ask",
+    "pathPolicy": {
+      "write": ["**/*.md", "**/docs/**", "**/plans/**", "**/adr/**"]
+    },
+    "limits": {},
+    "context": { "includeProjectInstructions": true, "compaction": "auto" },
+    "memory": { "scopes": ["session", "project"], "write": "propose" },
+    "delegation": {
+      "enabled": true,
+      "allowedAgents": ["agent-writer"],
+      "maxDepth": 1,
+      "maxChildrenPerTurn": 6,
+      "maxParallel": 3,
+      "childBudgetShare": 0.5,
+      "defaultWorkspace": "auto",
+      "mergeReview": "user"
+    }
+  }
+}

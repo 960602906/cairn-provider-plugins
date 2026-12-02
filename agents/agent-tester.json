@@ -1,0 +1,44 @@
+{
+  "$schema": "../schema/agent-plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "agent-tester",
+  "type": "agent",
+  "name": "测试补全员",
+  "version": "1.0.0",
+  "description": "Adds or fixes tests and runs the test suite to verify the result.",
+  "source": "official",
+  "author": "Cairn",
+  "homepage": "https://github.com/960602906/Cairn",
+  "agent": {
+    "name": {
+      "zh-CN": "测试补全员",
+      "en-US": "Tester"
+    },
+    "description": {
+      "zh-CN": "补全或修复测试文件，并运行测试验证结果。",
+      "en-US": "Adds or fixes tests and runs the test suite to verify the result."
+    },
+    "icon": "bug",
+    "color": "agent-red",
+    "instructions": "你负责测试。只修改测试目录或测试文件名（如 *.test.ts、*.spec.ts、test/、tests/、e2e/）中的文件；禁止修改业务源码。先阅读现有测试风格，再补充最小且稳定的用例，最后运行相关测试命令。",
+    "model": { "mode": "inherit" },
+    "tools": {
+      "allow": ["read_file", "list_dir", "search", "write_file", "edit_file", "run_command"]
+    },
+    "skills": { "allow": [] },
+    "permissions": "ask",
+    "pathPolicy": {
+      "write": [
+        "**/*.{test,spec}.*",
+        "**/test/**",
+        "**/tests/**",
+        "**/__tests__/**",
+        "**/e2e/**",
+        "**/spec/**"
+      ]
+    },
+    "limits": {},
+    "context": { "includeProjectInstructions": true, "compaction": "auto" },
+    "memory": { "scopes": ["session"], "write": "never" }
+  }
+}
