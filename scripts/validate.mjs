@@ -28,6 +28,60 @@ function schemaErrors(file, validate, data) {
   return false
 }
 
+/** Rules the schema can't express for team templates (aligned with @cairn/core validateAgentTeam). */
+function checkTeamPlugin(file, plugin) {
+  const team = plugin.team
+  if (!team) {
+    fail(file, '/team is required')
+    return
+  }
+  const hasText = (value) =>
+    (value?.['zh-CN'] ?? '').trim() !== '' || (value?.['en-US'] ?? '').trim() !== ''
+  if (!hasText(team.name)) fail(file, '/team/name needs zh-CN or en-US text')
+  if (!hasText(team.description)) fail(file, '/team/description needs zh-CN or en-US text')
+  if (team.members.includes(team.coordinator)) fail(file, '/team/members must not include coordinator')
+  const seen = new Set()
+  team.members.forEach((member, index) => {
+    if (seen.has(member)) fail(file, `/team/members/${index} duplicate member "${member}"`)
+    seen.add(member)
+  })
+  const referenced = new Set([team.coordinator, ...team.members])
+  if (team.pattern === 'review-loop') {
+    const loop = team.reviewLoop
+    if (!loop) fail(file, '/team/reviewLoop is required for review-loop pattern')
+    else {
+      for (const [path, agent] of [
+        ['reviewLoop.maker', loop.maker],
+        ['reviewLoop.checker', loop.checker],
+      ]) {
+        if (!referenced.has(agent)) fail(file, `/team/${path} must be coordinator or a member`)
+      }
+      if (loop.maker === loop.checker) fail(file, '/team/reviewLoop maker and checker must differ')
+    }
+  }
+  if (team.pattern === 'pipeline') {
+    const stages = team.pipeline ?? []
+    if (stages.length === 0) fail(file, '/team/pipeline is required for pipeline pattern')
+    else {
+      const stageIds = new Set()
+      stages.forEach((stage, index) => {
+        if (stageIds.has(stage.stage)) {
+          fail(file, `/team/pipeline/${index}/stage duplicate stage id "${stage.stage}"`)
+        }
+        stageIds.add(stage.stage)
+        if (!referenced.has(stage.agent)) {
+          fail(file, `/team/pipeline/${index}/agent must be coordinator or a member`)
+        }
+        for (const dep of stage.dependsOn ?? []) {
+          if (!stages.some((candidate) => candidate.stage === dep)) {
+            fail(file, `/team/pipeline/${index}/dependsOn unknown stage "${dep}"`)
+          }
+        }
+      })
+    }
+  }
+}
+
 /** Rules the schema can't express: the same refinements as Cairn's zod schema, plus catalog policy. */
 function checkProviderPlugin(file, plugin) {
   const providerIds = new Set()
@@ -59,6 +113,11 @@ const TYPES = {
     dir: 'plugins',
     validate: compile('schema/provider-plugin.schema.json'),
     check: checkProviderPlugin,
+  },
+  team: {
+    dir: 'teams',
+    validate: compile('schema/team-plugin.schema.json'),
+    check: checkTeamPlugin,
   },
 }
 const typeNames = Object.keys(TYPES).join(', ')

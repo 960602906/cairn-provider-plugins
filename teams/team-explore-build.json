@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema/team-plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "team-explore-build",
+  "type": "team",
+  "name": "探索与实现 / Explore and build",
+  "version": "1.0.0",
+  "description": "The coordinator has an explorer locate the relevant code and dependencies first, then makes the changes, and hands test work to the tester when needed.",
+  "source": "official",
+  "author": "Cairn",
+  "homepage": "https://github.com/960602906/Cairn",
+  "team": {
+    "name": {
+      "zh-CN": "探索与实现",
+      "en-US": "Explore and build"
+    },
+    "description": {
+      "zh-CN": "主控先让探索员定位代码与依赖，再自己动手修改；需要时把补测试交给测试员。",
+      "en-US": "The coordinator has an explorer locate the relevant code and dependencies first, then makes the changes, and hands test work to the tester when needed."
+    },
+    "coordinator": "builtin.coder",
+    "members": ["builtin.explorer", "builtin.tester"],
+    "pattern": "delegate"
+  }
+}

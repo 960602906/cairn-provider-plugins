@@ -25,7 +25,7 @@
           "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
         },
         "type": {
-          "description": "The kind of plugin. 'provider' adds model services (API plugins). Other kinds may be added later; Cairn skips types it doesn't understand. Must equal the type inside the plugin file.",
+          "description": "The kind of plugin. 'provider' adds model services (API plugins); 'team' adds team templates. Other kinds may be added later; Cairn skips types it doesn't understand. Must equal the type inside the plugin file.",
           "type": "string",
           "pattern": "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$"
         },

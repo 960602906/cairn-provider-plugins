@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/schema/team-plugin.schema.json",
+  "title": "Cairn team plugin (schemaVersion 1)",
+  "description": "Team template plugin: envelope fields plus a `team` object matching TeamDraftFields in @cairn/protocol. Unknown envelope fields are ignored by Cairn. This catalog also requires version, type, source and author (checked by scripts/validate.mjs).",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "team"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/pluginId" },
+    "type": {
+      "description": "The kind of plugin. Team template plugins are always `team`.",
+      "const": "team"
+    },
+    "name": { "$ref": "#/$defs/name" },
+    "version": { "type": "string", "maxLength": 32 },
+    "description": { "type": "string", "maxLength": 280 },
+    "source": {
+      "description": "'official' for plugins maintained by Cairn, 'third-party' for plugins written by someone else.",
+      "enum": ["official", "third-party"]
+    },
+    "author": {
+      "description": "Display name of the plugin's author or organization.",
+      "$ref": "#/$defs/name"
+    },
+    "homepage": {
+      "description": "The plugin's website, shown as a link.",
+      "$ref": "#/$defs/httpsUrl"
+    },
+    "icon": { "$ref": "#/$defs/httpsUrl" },
+    "team": { "$ref": "#/$defs/teamDraft" }
+  },
+  "$defs": {
+    "pluginId": {
+      "description": "Lowercase letters, digits and '-', 1-64 characters, not starting or ending with '-'.",
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://[^\\s/?#@]+(?:[/?#]\\S*)?$"
+    },
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zh-CN": { "type": "string", "maxLength": 200 },
+        "en-US": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "teamPattern": {
+      "enum": ["delegate", "review-loop", "pipeline"]
+    },
+    "pipelineStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "agent"],
+      "properties": {
+        "stage": { "type": "string", "minLength": 1 },
+        "agent": { "type": "string", "minLength": 1 },
+        "dependsOn": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "reviewLoop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maker", "checker", "maxRounds"],
+      "properties": {
+        "maker": { "type": "string", "minLength": 1 },
+        "checker": { "type": "string", "minLength": 1 },
+        "maxRounds": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    },
+    "delegationOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "allowedAgents": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "maxDepth": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "maxChildrenPerTurn": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "maxParallel": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "childBudgetShare": { "type": "number", "minimum": 0, "maximum": 1 },
+        "defaultWorkspace": { "enum": ["auto", "shared", "isolated"] },
+        "mergeReview": { "enum": ["user", "parent-then-user"] }
+      }
+    },
+    "teamDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "coordinator", "members", "pattern"],
+      "properties": {
+        "name": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "coordinator": { "type": "string", "minLength": 1 },
+        "members": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "pattern": { "$ref": "#/$defs/teamPattern" },
+        "pipeline": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/pipelineStage" }
+        },
+        "reviewLoop": { "$ref": "#/$defs/reviewLoop" },
+        "delegation": { "$ref": "#/$defs/delegationOverrides" }
+      }
+    }
+  }
+}

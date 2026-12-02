@@ -1,0 +1,30 @@
+{
+  "$schema": "../schema/team-plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "team-review-loop",
+  "type": "team",
+  "name": "代码审查小组 / Code review pair",
+  "version": "1.0.0",
+  "description": "The coordinator implements while an explorer drafts a read-only review and a reviewer verifies it with a verdict; failing verdicts trigger a rework round, up to two rounds.",
+  "source": "official",
+  "author": "Cairn",
+  "homepage": "https://github.com/960602906/Cairn",
+  "team": {
+    "name": {
+      "zh-CN": "代码审查小组",
+      "en-US": "Code review pair"
+    },
+    "description": {
+      "zh-CN": "主控自己动手实现；探索员只读定位改动并起草审查意见，审查员核对并按严重程度给出结论；未通过就返工，最多两轮。",
+      "en-US": "The coordinator implements while an explorer drafts a read-only review and a reviewer verifies it with a verdict; failing verdicts trigger a rework round, up to two rounds."
+    },
+    "coordinator": "builtin.coder",
+    "members": ["builtin.explorer", "builtin.reviewer"],
+    "pattern": "review-loop",
+    "reviewLoop": {
+      "maker": "builtin.explorer",
+      "checker": "builtin.reviewer",
+      "maxRounds": 2
+    }
+  }
+}
