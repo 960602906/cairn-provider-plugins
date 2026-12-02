@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/schema/team-plugin.schema.json",
   "title": "Cairn team plugin (schemaVersion 1)",
-  "description": "Team template plugin: envelope fields plus a `team` object matching TeamDraftFields in @cairn/protocol. Unknown envelope fields are ignored by Cairn. This catalog also requires version, type, source and author (checked by scripts/validate.mjs).",
+  "description": "Team template plugin: envelope fields plus a `team` object matching TeamDraftFields in @cairn/protocol. Unknown envelope fields are ignored by Cairn. This catalog also requires version, type, source and author (checked by src/validate).",
   "type": "object",
   "required": ["schemaVersion", "id", "name", "team"],
   "properties": {

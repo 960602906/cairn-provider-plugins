@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/schema/agent-plugin.schema.json",
   "title": "Cairn agent plugin (schemaVersion 1)",
-  "description": "Agent definition plugin: envelope fields plus an `agent` object matching AgentDraftFields in @cairn/protocol. The installed agent id is the plugin envelope `id`; Cairn sets source, status, version and timestamps on install. Unknown envelope fields are ignored by Cairn. This catalog also requires version, type, source and author (checked by scripts/validate.mjs).",
+  "description": "Agent definition plugin: envelope fields plus an `agent` object matching AgentDraftFields in @cairn/protocol. The installed agent id is the plugin envelope `id`; Cairn sets source, status, version and timestamps on install. Unknown envelope fields are ignored by Cairn. This catalog also requires version, type, source and author (checked by src/validate).",
   "type": "object",
   "required": ["schemaVersion", "id", "name", "agent"],
   "properties": {
