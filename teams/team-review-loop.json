@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "team-review-loop",
   "type": "team",
-  "name": "代码审查小组 / Code review pair",
+  "name": "代码审查小组",
   "version": "1.0.0",
   "description": "The coordinator implements while an explorer drafts a read-only review and a reviewer verifies it with a verdict; failing verdicts trigger a rework round, up to two rounds.",
   "source": "official",

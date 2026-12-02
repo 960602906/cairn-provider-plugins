@@ -29,6 +29,7 @@
       "$ref": "#/$defs/httpsUrl"
     },
     "icon": { "$ref": "#/$defs/httpsUrl" },
+    "agents": { "$ref": "#/$defs/bundledAgents" },
     "team": { "$ref": "#/$defs/teamDraft" }
   },
   "$defs": {
@@ -81,6 +82,15 @@
         "maker": { "type": "string", "minLength": 1 },
         "checker": { "type": "string", "minLength": 1 },
         "maxRounds": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    },
+    "bundledAgents": {
+      "description": "Optional agent definitions to import when the team references non-built-in coordinator or member ids. Each item should follow AgentDraftFields / AgentDefinition in @cairn/protocol; Cairn validates the shape on install. Omit when the team only uses built-in agents (builtin.coder and similar).",
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "description": "One agent definition payload; fields match @cairn/protocol AgentDefinition (Cairn rejects invalid definitions)."
       }
     },
     "delegationOverrides": {

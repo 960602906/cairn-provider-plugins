@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "team-pipeline",
   "type": "team",
-  "name": "只读分析流水线 / Read-only analysis pipeline",
+  "name": "只读分析流水线",
   "version": "1.0.0",
   "description": "Runs read-only exploration then read-only review as fixed dependent stages, suited to change analysis and code review.",
   "source": "official",
