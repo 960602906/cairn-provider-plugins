@@ -106,7 +106,11 @@ schema/index.schema.json           JSON Schema for index.json
 schema/agent-plugin.schema.json    JSON Schema for agent plugin files
 schema/provider-plugin.schema.json JSON Schema for provider plugin files
 schema/team-plugin.schema.json     JSON Schema for team template plugin files
-scripts/validate.mjs               checks everything above (npm run validate, also run in CI)
+schema/theme-plugin.schema.json    JSON Schema for theme plugin files
+src/types/                         TypeScript types for the catalog and every plugin kind
+src/validate/                      catalog validation (npm run validate, also run in CI)
+src/typecheck/catalog-json.ts      ties committed JSON files to those types (npm run typecheck)
+src/authoring/                     optional helpers when drafting plugins in TypeScript
 ```
 
 Provider plugins stay at `plugins/<id>.json`, team plugins at `teams/<id>.json`. Each later `type` gets its
@@ -283,8 +287,33 @@ leave `icon` out and let the favicon fallback do the work.
 
    ```bash
    npm ci
+   npm run typecheck
    npm run validate
    ```
+
+   `typecheck` checks committed `index.json` and plugin files against the TypeScript types in
+   `src/types/`. `validate` runs JSON Schema (Ajv) plus the catalog rules in this README. Cairn still
+   downloads the same JSON paths from the default branch; nothing in this repo executes inside Cairn.
+
+### TypeScript authoring (optional)
+
+You can draft a plugin in TypeScript for editor feedback, then write the result to the catalog path as
+JSON:
+
+```typescript
+import { defineProviderPlugin } from './src/authoring/index.js'
+import type { ProviderPlugin } from './src/types/index.js'
+
+const draft = defineProviderPlugin({
+  schemaVersion: 1,
+  id: 'acme',
+  type: 'provider',
+  // ...
+} satisfies ProviderPlugin)
+```
+
+After adding or changing a listed plugin, update `src/typecheck/catalog-json.ts` with a `satisfies`
+import so `npm run typecheck` covers the new file.
 
 5. Open a pull request saying how you checked the address, format and `compat` settings: links to the
    service's official API docs and, ideally, a short test with Cairn's **Test connection**.
@@ -331,8 +360,9 @@ New kinds of plugins are added next to provider plugins, never in place of them:
    can install it, and skips it until then.
 2. Add a folder for the type (for example `skills/`) and a JSON Schema for its files in `schema/`. Each
    file still has `id`, `type`, `name`, `version`, `source` and `author`.
-3. Register the type in the `TYPES` table in [`scripts/validate.mjs`](scripts/validate.mjs) with its
-   folder, schema and any extra checks. CI rejects index entries whose `type` isn't registered.
+3. Register the type in [`src/validate/registry.ts`](src/validate/registry.ts) and
+   [`src/validate/checks.ts`](src/validate/checks.ts) with its folder, schema and any extra checks, and
+   extend `src/types/`. CI rejects index entries whose `type` isn't registered.
 4. List its plugins in the same `index.json`, and document the type in this README.
 
 ## Compatibility promise

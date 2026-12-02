@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/schema/provider-plugin.schema.json",
   "title": "Cairn provider plugin (schemaVersion 1)",
-  "description": "Mirrors ProviderPluginManifest in @cairn/protocol, plus the optional icon, type, source and author fields. Unknown fields are ignored by Cairn, except inside compat. This catalog also requires version, type, source and author (checked by scripts/validate.mjs).",
+  "description": "Mirrors ProviderPluginManifest in @cairn/protocol, plus the optional icon, type, source and author fields. Unknown fields are ignored by Cairn, except inside compat. This catalog also requires version, type, source and author (checked by src/validate).",
   "type": "object",
   "required": ["schemaVersion", "id", "name", "providers"],
   "properties": {

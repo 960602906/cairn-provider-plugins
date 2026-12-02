@@ -5,9 +5,13 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "validate": "node scripts/validate.mjs"
+    "typecheck": "tsc --noEmit",
+    "validate": "tsx src/validate/index.ts"
   },
   "devDependencies": {
-    "ajv": "^8.17.1"
+    "@types/node": "^22.10.2",
+    "ajv": "^8.17.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
   }
 }
