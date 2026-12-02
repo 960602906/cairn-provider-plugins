@@ -149,6 +149,34 @@ function checkProviderPlugin(file, plugin) {
   }
 }
 
+/** Rules the schema can't express for theme plugins. */
+function checkThemePlugin(file, plugin) {
+  const ids = new Set()
+  const forbidden = /[;{}\r\n]|\/\*|\*\/|@import|expression\s*\(|javascript:/i
+  for (const [i, entry] of (plugin.themes ?? []).entries()) {
+    const at = `/themes/${i}`
+    if (ids.has(entry.id)) fail(file, `${at}/id duplicate theme id "${entry.id}"`)
+    ids.add(entry.id)
+    const hasSingle = entry.tokens !== undefined
+    const hasDual = entry.light !== undefined || entry.dark !== undefined
+    if (hasSingle && hasDual) {
+      fail(file, `${at} must use either appearance+tokens or light+dark, not both`)
+    } else if (hasSingle) {
+      if (!entry.appearance) fail(file, `${at}/appearance is required for single-mode theme`)
+    } else if (!entry.light || !entry.dark) {
+      fail(file, `${at} must define either appearance+tokens or both light and dark tokens`)
+    }
+    for (const group of [entry.tokens, entry.light, entry.dark].filter(Boolean)) {
+      for (const [k, v] of Object.entries(group)) {
+        if (!k.startsWith('--')) fail(file, `${at} token "${k}" must start with "--"`)
+        if (k !== '--select-chevron' && (forbidden.test(v) || /url\s*\(/i.test(v))) {
+          fail(file, `${at} token "${k}" has unsafe CSS value`)
+        }
+      }
+    }
+  }
+}
+
 /**
  * The plugin types this catalog lists. Each type keeps its files in its own folder, named
  * `<dir>/<id>.json`, and has its own schema and checks. Add a type here when its folder is added.
@@ -168,6 +196,11 @@ const TYPES = {
     dir: 'teams',
     validate: compile('schema/team-plugin.schema.json'),
     check: checkTeamPlugin,
+  },
+  theme: {
+    dir: 'themes',
+    validate: compile('schema/theme-plugin.schema.json'),
+    check: checkThemePlugin,
   },
 }
 const typeNames = Object.keys(TYPES).join(', ')

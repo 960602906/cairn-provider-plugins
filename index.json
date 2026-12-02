@@ -91,6 +91,17 @@
       "url": "plugins/llama-cpp.json"
     },
     {
+      "id": "prism-optical",
+      "type": "theme",
+      "name": "Prism 光影主题套装",
+      "version": "1.0.0",
+      "description": "冷暖双色温高对比配色套装：含冷黑曜石、暖炭黑、冷雾白、暖宣纸及跟随系统自适应双色版。",
+      "source": "official",
+      "author": "Cairn",
+      "homepage": "https://github.com/960602906/Cairn",
+      "url": "themes/prism-optical.json"
+    },
+    {
       "id": "team-docs",
       "type": "team",
       "name": "文档写作小组",
