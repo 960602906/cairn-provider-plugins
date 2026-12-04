@@ -4,11 +4,12 @@
   "id": "team-docs",
   "type": "team",
   "name": "文档写作小组",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The planner scopes documentation work and delegates writing to the technical writer.",
   "source": "official",
   "author": "Cairn",
   "homepage": "https://github.com/960602906/Cairn",
+  "icon": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/icons/team-docs.svg",
   "agents": [
     {
       "id": "agent-planner",

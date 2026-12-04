@@ -4,11 +4,12 @@
   "id": "agent-planner",
   "type": "agent",
   "name": "计划员",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Breaks work into a clear plan, sequencing, risks, and task list without implementing product code.",
   "source": "official",
   "author": "Cairn",
   "homepage": "https://github.com/960602906/Cairn",
+  "icon": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/icons/agent-planner.svg",
   "agent": {
     "name": {
       "zh-CN": "计划员",

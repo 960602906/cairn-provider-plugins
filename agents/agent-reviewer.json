@@ -4,11 +4,12 @@
   "id": "agent-reviewer",
   "type": "agent",
   "name": "代码审查员",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read-only review that reports issues by severity with locations and suggestions.",
   "source": "official",
   "author": "Cairn",
   "homepage": "https://github.com/960602906/Cairn",
+  "icon": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/icons/agent-reviewer.svg",
   "agent": {
     "name": {
       "zh-CN": "代码审查员",
