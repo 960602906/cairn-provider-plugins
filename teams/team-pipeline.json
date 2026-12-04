@@ -4,11 +4,12 @@
   "id": "team-pipeline",
   "type": "team",
   "name": "只读分析流水线",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Runs read-only exploration then read-only review as fixed dependent stages, suited to change analysis and code review.",
   "source": "official",
   "author": "Cairn",
   "homepage": "https://github.com/960602906/Cairn",
+  "icon": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/icons/team-pipeline.svg",
   "agents": [
     {
       "id": "agent-explorer",

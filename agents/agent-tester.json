@@ -4,11 +4,12 @@
   "id": "agent-tester",
   "type": "agent",
   "name": "测试补全员",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Adds or fixes tests and runs the test suite to verify the result.",
   "source": "official",
   "author": "Cairn",
   "homepage": "https://github.com/960602906/Cairn",
+  "icon": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/icons/agent-tester.svg",
   "agent": {
     "name": {
       "zh-CN": "测试补全员",

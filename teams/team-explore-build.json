@@ -4,11 +4,12 @@
   "id": "team-explore-build",
   "type": "team",
   "name": "探索与实现",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The coordinator has an explorer locate the relevant code and dependencies first, then makes the changes, and hands test work to the tester when needed.",
   "source": "official",
   "author": "Cairn",
   "homepage": "https://github.com/960602906/Cairn",
+  "icon": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/icons/team-explore-build.svg",
   "agents": [
     {
       "id": "agent-explorer",

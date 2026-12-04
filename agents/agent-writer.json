@@ -4,11 +4,12 @@
   "id": "agent-writer",
   "type": "agent",
   "name": "技术写作员",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Writes and maintains README, ADRs, API docs, and user-facing documentation from the repository.",
   "source": "official",
   "author": "Cairn",
   "homepage": "https://github.com/960602906/Cairn",
+  "icon": "https://raw.githubusercontent.com/960602906/cairn-provider-plugins/main/icons/agent-writer.svg",
   "agent": {
     "name": {
       "zh-CN": "技术写作员",
